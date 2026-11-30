@@ -4,23 +4,29 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { MAP_CONFIG } from './config'
+import { STATUS_COLOR, STATUS_LEGEND } from './status'
 
 /**
  * Generic map. Shows point features from a GeoJSON file: a file in public/ or a live file published by a project
  * (read in the browser on every visit, so the map is always current). Each feature may have "title",
- * "description" and "url" properties for the popup. With `fit`, the map zooms to the points.
+ * "description" and "url" properties for the popup. With `fit`, the map zooms to the points (again whenever the card
+ * changes size). With `byStatus`, each point takes the colour of its "status" property and a legend is shown;
+ * points without a known status keep `color`.
  */
 export default function MapViewer({
   geojsonUrl,
   color = '#10b981',
   fit = false,
+  byStatus = false,
 }: {
   geojsonUrl: string
   color?: string
   fit?: boolean
+  byStatus?: boolean
 }) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
+  const [statuses, setStatuses] = useState<string[]>([])
 
   useEffect(() => {
     if (!mapContainer.current) return
@@ -34,6 +40,16 @@ export default function MapViewer({
       maxZoom: MAP_CONFIG.maxZoom,
     })
     map.addControl(new maplibregl.NavigationControl(), 'bottom-left')
+    let bounds: maplibregl.LngLatBounds | null = null
+    const refit = () => {
+      if (bounds) map.fitBounds(bounds, { padding: { top: 52, bottom: 40, left: 40, right: 40 }, maxZoom: 7, duration: 0 })   // top: room for the legend
+    }
+    // the card can change size after the map starts (fonts, layout, phone rotation): keep all points in view
+    const observer = new ResizeObserver(() => {
+      map.resize()
+      refit()
+    })
+    observer.observe(mapContainer.current)
 
     map.on('load', async () => {
       try {
@@ -41,12 +57,20 @@ export default function MapViewer({
         if (!response.ok) throw new Error(`${geojsonUrl}: HTTP ${response.status}`)
         const data = await response.json()
         map.addSource('points', { type: 'geojson', data })
-        if (fit && Array.isArray(data.features) && data.features.length > 0) {
-          const bounds = new maplibregl.LngLatBounds()
-          for (const feature of data.features) {
-            if (feature.geometry?.type === 'Point') bounds.extend(feature.geometry.coordinates as [number, number])
+        const features: { geometry?: { type?: string; coordinates?: unknown }; properties?: { status?: unknown } }[] =
+          Array.isArray(data.features) ? data.features : []
+        if (byStatus) {
+          setStatuses([...new Set(features.map((f) => String(f.properties?.status ?? '')))])
+        }
+        if (fit && features.length > 0) {
+          const b = new maplibregl.LngLatBounds()
+          for (const feature of features) {
+            if (feature.geometry?.type === 'Point') b.extend(feature.geometry.coordinates as [number, number])
           }
-          if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 48, maxZoom: 7, duration: 0 })
+          if (!b.isEmpty()) {
+            bounds = b
+            refit()
+          }
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e))
@@ -59,7 +83,9 @@ export default function MapViewer({
         source: 'points',
         paint: {
           'circle-radius': 8,
-          'circle-color': color,
+          'circle-color': byStatus
+            ? (['match', ['get', 'status'], ...Object.entries(STATUS_COLOR).flat(), color] as unknown as maplibregl.ExpressionSpecification)
+            : color,
           'circle-stroke-width': 2,
           'circle-stroke-color': '#ffffff',
           'circle-opacity': 0.9,
@@ -95,12 +121,27 @@ export default function MapViewer({
       map.on('mouseleave', 'points-layer', () => { map.getCanvas().style.cursor = '' })
     })
 
-    return () => map.remove()
-  }, [geojsonUrl, color, fit])
+    return () => {
+      observer.disconnect()
+      map.remove()
+    }
+  }, [geojsonUrl, color, fit, byStatus])
+
+  const legend = STATUS_LEGEND.filter((entry) => entry.statuses.some((s) => statuses.includes(s)))
 
   return (
     <div className="relative w-full h-full overflow-hidden">
       <div ref={mapContainer} className="w-full h-full rounded-xl overflow-hidden shadow-2xl" />
+      {legend.length > 0 && (
+        <ul className="absolute top-3 left-3 right-3 z-10 w-fit flex flex-wrap gap-x-3 gap-y-0.5 bg-black/70 rounded px-2.5 py-1 text-[11px] text-gray-300">
+          {legend.map((entry) => (
+            <li key={entry.label} className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
+              {entry.label}
+            </li>
+          ))}
+        </ul>
+      )}
       {error && (
         <p className="absolute bottom-3 right-3 text-xs text-red-400 bg-black/70 px-3 py-1 rounded">
           Map data could not be loaded ({error})
