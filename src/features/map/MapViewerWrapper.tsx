@@ -18,10 +18,12 @@ export default function MapViewerWrapper({
   geojsonUrl,
   color,
   fit,
+  byStatus,
 }: {
   geojsonUrl: string
   color?: string
   fit?: boolean
+  byStatus?: boolean
 }) {
-  return <MapViewer geojsonUrl={geojsonUrl} color={color} fit={fit} />
+  return <MapViewer geojsonUrl={geojsonUrl} color={color} fit={fit} byStatus={byStatus} />
 }

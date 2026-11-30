@@ -47,6 +47,7 @@ const siteSchema = z.object({
           color: z.string().default('#10b981'),
           href: z.string().default(''),
           sort: z.enum(['reading', 'title']).default('title'),
+          item: z.string().default('stations'),   // what one point is, for the count above the list
         }))
         .default([]),
       note: z.string().default(''),

@@ -75,17 +75,19 @@ home:
         color: "#38bdf8"
         href: /analyses/air-check
         sort: reading
+        item: cities
       - label: Water Check · radar water area vs gauges
         text: >-
-          9 lakes and reservoirs, every day. Each point: the latest gauge level, the latest water area seen by
-          Sentinel-1 radar and whether the two agree.
+          9 lakes and reservoirs, gauges every day. Each point: the latest gauge level, the latest water area seen by
+          Sentinel-1 radar (April to October; no result in the ice season) and whether the two agree.
         url: https://geoworldlook.github.io/water-check/showcase/map_points.geojson
         color: "#10b981"
         href: /analyses/water-check
         sort: title
+        item: water bodies
     note: >-
       Data: European Environment Agency, Copernicus Atmosphere Monitoring Service, Copernicus Sentinel-1 and national
-      gauge networks (IMGW-PIB, SYKE, SMHI, Hub'Eau). Dot colour in the lists: green = confirmed,
+      gauge networks (IMGW-PIB, SYKE, SMHI, Hub'Eau). Dot colour on the maps and in the lists: green = confirmed,
       grey = no clear difference, amber = partly, red = not confirmed.
 
   # Project cards on the home page come from content/projects (featured: true).
