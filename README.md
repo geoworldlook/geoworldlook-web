@@ -1,5 +1,7 @@
 # GeoWorldLook web
 
+[![build](https://github.com/geoworldlook/geoworldlook-web/actions/workflows/build.yml/badge.svg)](https://github.com/geoworldlook/geoworldlook-web/actions/workflows/build.yml)
+
 Source of [geoworldlook.vercel.app](https://geoworldlook.vercel.app), the portfolio site of Dawid Sajewski:
 Earth-observation projects, notebook-based articles and contact.
 
