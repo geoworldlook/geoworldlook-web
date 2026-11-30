@@ -1,9 +1,11 @@
 # GeoWorldLook web
 
+[![build](https://github.com/geoworldlook/geoworldlook-web/actions/workflows/build.yml/badge.svg)](https://github.com/geoworldlook/geoworldlook-web/actions/workflows/build.yml)
+
 Source of [geoworldlook.vercel.app](https://geoworldlook.vercel.app), the portfolio site of Dawid Sajewski:
 Earth-observation projects, notebook-based articles and contact.
 
-**Stack:** Next.js 15 (App Router, fully static) · React 19 · TypeScript · Tailwind CSS · MapLibre GL · Formspree.
+**Stack:** Next.js 15 (App Router, fully static) · React 19 · TypeScript · Tailwind CSS · MapLibre GL. The contact form opens the visitor's email app (Formspree optional).
 
 ## Content-first structure
 
