@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { MAP_CONFIG } from './config'
-import { STATUS_COLOR, STATUS_LEGEND } from './status'
+import { PM25_BANDS, STATUS_COLOR, STATUS_LEGEND } from './status'
 
 /**
  * Generic map. Shows point features from a GeoJSON file: a file in public/ or a live file published by a project
  * (read in the browser on every visit, so the map is always current). Each feature may have "title",
  * "description" and "url" properties for the popup. With `fit`, the map zooms to the points (again whenever the card
  * changes size). With `byStatus`, each point takes the colour of its "status" property and a legend is shown;
- * points without a known status keep `color`.
+ * points without a known status keep `color`. A point with its own "color" property (Air Check: the band of the last
+ * measured PM2.5) uses that colour, and if the points carry "reading_band" the legend shows the PM2.5 bands instead.
  */
 export default function MapViewer({
   geojsonUrl,
@@ -27,6 +28,9 @@ export default function MapViewer({
   const mapContainer = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [statuses, setStatuses] = useState<string[]>([])
+  const [bands, setBands] = useState(false)
+  const legendRef = useRef<HTMLUListElement>(null)
+  const refitRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     if (!mapContainer.current) return
@@ -42,7 +46,9 @@ export default function MapViewer({
     map.addControl(new maplibregl.NavigationControl(), 'bottom-left')
     let bounds: maplibregl.LngLatBounds | null = null
     const refit = () => {
-      if (bounds) map.fitBounds(bounds, { padding: { top: 52, bottom: 40, left: 40, right: 40 }, maxZoom: 7, duration: 0 })   // top: room for the legend
+      // top: room for the legend, whose height depends on the card width (it wraps on a phone)
+      const top = Math.max(40, (legendRef.current?.offsetHeight ?? 0) + 24)
+      if (bounds) map.fitBounds(bounds, { padding: { top, bottom: 40, left: 40, right: 40 }, maxZoom: 7, duration: 0 })
     }
     // the card can change size after the map starts (fonts, layout, phone rotation): keep all points in view
     const observer = new ResizeObserver(() => {
@@ -50,6 +56,7 @@ export default function MapViewer({
       refit()
     })
     observer.observe(mapContainer.current)
+    refitRef.current = refit
 
     map.on('load', async () => {
       try {
@@ -57,10 +64,11 @@ export default function MapViewer({
         if (!response.ok) throw new Error(`${geojsonUrl}: HTTP ${response.status}`)
         const data = await response.json()
         map.addSource('points', { type: 'geojson', data })
-        const features: { geometry?: { type?: string; coordinates?: unknown }; properties?: { status?: unknown } }[] =
+        const features: { geometry?: { type?: string; coordinates?: unknown }; properties?: { status?: unknown; reading_band?: unknown } }[] =
           Array.isArray(data.features) ? data.features : []
         if (byStatus) {
           setStatuses([...new Set(features.map((f) => String(f.properties?.status ?? '')))])
+          setBands(features.some((f) => typeof f.properties?.reading_band === 'string'))
         }
         if (fit && features.length > 0) {
           const b = new maplibregl.LngLatBounds()
@@ -83,8 +91,9 @@ export default function MapViewer({
         source: 'points',
         paint: {
           'circle-radius': 8,
+          // a point's own "color" first (Air Check: PM2.5 band), then the colour of its status, then the source colour
           'circle-color': byStatus
-            ? (['match', ['get', 'status'], ...Object.entries(STATUS_COLOR).flat(), color] as unknown as maplibregl.ExpressionSpecification)
+            ? (['to-color', ['get', 'color'], ['match', ['get', 'status'], ...Object.entries(STATUS_COLOR).flat(), color]] as unknown as maplibregl.ExpressionSpecification)
             : color,
           'circle-stroke-width': 2,
           'circle-stroke-color': '#ffffff',
@@ -127,13 +136,19 @@ export default function MapViewer({
     }
   }, [geojsonUrl, color, fit, byStatus])
 
-  const legend = STATUS_LEGEND.filter((entry) => entry.statuses.some((s) => statuses.includes(s)))
+  // the legend appears after the data has loaded: fit the points again below it
+  useEffect(() => { refitRef.current() }, [bands, statuses])
+
+  const legend = bands
+    ? PM25_BANDS.map((b) => ({ color: b.color, label: b.range ? `${b.label} ${b.range}` : b.label }))
+    : STATUS_LEGEND.filter((entry) => entry.statuses.some((s) => statuses.includes(s)))
 
   return (
     <div className="relative w-full h-full overflow-hidden">
       <div ref={mapContainer} className="w-full h-full rounded-xl overflow-hidden shadow-2xl" />
       {legend.length > 0 && (
-        <ul className="absolute top-3 left-3 right-3 z-10 w-fit flex flex-wrap gap-x-3 gap-y-0.5 bg-black/70 rounded px-2.5 py-1 text-[11px] text-gray-300">
+        <ul ref={legendRef} className="absolute top-3 left-3 right-3 z-10 w-fit flex flex-wrap gap-x-3 gap-y-0.5 bg-black/70 rounded px-2.5 py-1 text-[11px] text-gray-300">
+          {bands && <li className="text-gray-400">Last measured PM2.5, µg/m³ (EEA index bands):</li>}
           {legend.map((entry) => (
             <li key={entry.label} className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
