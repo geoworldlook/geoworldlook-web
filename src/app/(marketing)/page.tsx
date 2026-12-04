@@ -95,9 +95,21 @@ export default function LandingPage() {
                       </h3>
                       {source.text && <p className="text-gray-400 text-sm mt-1">{source.text}</p>}
                     </div>
-                    <div className="w-full h-[360px] rounded-xl border border-white/[0.06] overflow-hidden">
-                      <MapViewerWrapper geojsonUrl={source.url} color={source.color} fit byStatus />
-                    </div>
+                    {source.history ? (
+                      // the map keeps its 360 px; the time slider goes under it
+                      <MapViewerWrapper
+                        geojsonUrl={source.url}
+                        color={source.color}
+                        fit
+                        byStatus
+                        historyUrl={source.history}
+                        reanalysisUrl={source.reanalysis}
+                      />
+                    ) : (
+                      <div className="w-full h-[360px] rounded-xl border border-white/[0.06] overflow-hidden">
+                        <MapViewerWrapper geojsonUrl={source.url} color={source.color} fit byStatus />
+                      </div>
+                    )}
                     <LiveReadings url={source.url} sort={source.sort} item={source.item} />
                     {source.href && (
                       <Link href={source.href} className="inline-flex items-center gap-2 text-emerald-400 text-sm font-medium hover:gap-3 transition-all">

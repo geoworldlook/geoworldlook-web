@@ -48,6 +48,9 @@ const siteSchema = z.object({
           href: z.string().default(''),
           sort: z.enum(['reading', 'title']).default('title'),
           item: z.string().default('stations'),   // what one point is, for the count above the list
+          // optional (Air Check): daily history for the time slider, and the index of the model background images
+          history: z.string().default(''),
+          reanalysis: z.string().default(''),
         }))
         .default([]),
       note: z.string().default(''),
