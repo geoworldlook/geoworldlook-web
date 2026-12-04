@@ -19,7 +19,7 @@ order: 3
 highlights:
   - "Corrected forecast (MOS, rules fixed before the hold-out year was computed): beats “tomorrow = today” in 27 of 27 cities and the raw forecast in 27 of 27; median error 3.95 µg/m³ against 5.48 for the raw forecast and 5.16 for the rule."
   - "Largest gains where the raw forecast fails in winter: Katowice 18.8 → 4.8 µg/m³, Milano 17.4 → 6.7, Warszawa 10.2 → 5.5."
-  - "Raw forecast, last 365 days: clearly better than the rule in 9 cities, clearly worse in 7 (large winter over-forecast), no clear difference in 11."
+  - "Raw forecast alone, same hold-out year: lower error than the rule in 13 of 27 cities; it fails mostly in winter (large over-forecast in Milano, Katowice, Warszawa and Torino). The rolling 365-day verdict for each city is in the live panel."
   - "27 cities in 6 countries, only stations with current data; checked every day without manual work (GitHub Actions). Live tests with rules fixed in advance: raw forecast 2026-11-16 to 2027-02-13, corrected forecast 2026-11-18 to 2027-02-15."
 
 tags: [CAMS, Copernicus, PM2.5, Forecast verification, MOS, Validation, Pre-registration, GitHub Actions]
