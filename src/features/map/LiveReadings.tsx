@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useState } from 'react'
-import { STATUS_COLOR, UNKNOWN_STATUS_COLOR } from './status'
+import { featureColor } from './status'
 
 type Reading = {
   id: string
   title: string
   description: string
-  status: string
+  color: string
   reading: number | null
   unit: string
   date: string
@@ -15,7 +15,8 @@ type Reading = {
 
 
 /**
- * Latest readings from the stations of one live source (the same GeoJSON the map shows).
+ * Latest readings from the stations of one live source (the same GeoJSON the map shows). The dot has the same
+ * colour as on the map.
  * Read in the browser on every visit, so the list is always current.
  */
 export default function LiveReadings({
@@ -46,7 +47,7 @@ export default function LiveReadings({
             id: String(p.id ?? p.title ?? ''),
             title: String(p.title ?? '').replace(/^.*?·\s*/, ''),
             description: String(p.description ?? ''),
-            status: String(p.status ?? ''),
+            color: featureColor(p),
             reading: typeof p.reading === 'number' ? p.reading : null,
             unit: String(p.reading_unit ?? ''),
             date: String(p.reading_date ?? ''),
@@ -75,7 +76,7 @@ export default function LiveReadings({
         {rows.map((row) => (
           <li key={row.id} className="flex items-center justify-between gap-3 px-3 py-2" title={row.description}>
             <span className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: STATUS_COLOR[row.status] ?? UNKNOWN_STATUS_COLOR }} />
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: row.color }} />
               <span className="text-gray-300 text-sm truncate">{row.title}</span>
             </span>
             <span className="text-right shrink-0">

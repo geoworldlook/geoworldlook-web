@@ -87,7 +87,8 @@ home:
         sort: title
     note: >-
       Data: European Environment Agency, Copernicus Atmosphere Monitoring Service, Copernicus Sentinel-1 and national
-      gauge networks (IMGW-PIB, SYKE, SMHI, Hub'Eau). Dot colour in the lists: green = confirmed,
+      gauge networks (IMGW-PIB, SYKE, SMHI, Hub'Eau). Dot colour: Air Check shows the PM2.5 last measured at the
+      station, in the bands of the European Air Quality Index; Water Check shows the result: green = confirmed,
       grey = no clear difference, amber = partly, red = not confirmed.
 
   # Project cards on the home page come from content/projects (featured: true).
