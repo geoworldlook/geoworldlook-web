@@ -18,8 +18,8 @@ order: 4
 highlights:
   - "Confirmed on 2 of 6 water bodies where a signal was expected: Lokka and Porttipahta in Lapland (rank correlation 0.92 and 0.97; level estimated from radar within 20 and 15 cm, for a range of about 1 m)."
   - "Reported as negative: three water bodies not confirmed and one only partly (Siemianówka: the radar follows the level, but the estimated level is wrong by about 1 m)."
-  - "Method v2 from recent studies (15-day median, one curve, yearly refit; protocol W2): level error lower on 5 of 6 water bodies (Porttipahta 15 → 7 cm), but the confirmation year 2026 is negative: the level moved less than the error of the method."
-  - "All 3 control lakes are stable: the method shows no change where there is none."
+  - "Method v2 from recent studies (15-day median, one curve, yearly refit; protocol W2): level error lower on 5 of 6 water bodies (Porttipahta 15 → 7 cm), but the confirmation year 2026 is negative: no water body passes both rules, because the level error is 29–87% of the level range (rule: at most 25%)."
+  - "All 3 control lakes are stable, as expected. This is a weak check: the radar area of the two confirmed reservoirs also varies by only about 2%."
   - "5,335 Sentinel-1 scenes since 2022, read as small windows from a cloud catalogue (STAC); daily run without manual work; a failed run opens an issue."
 
 tags: [Sentinel-1, SAR, STAC, Water level, Validation, Pre-registration, GitHub Actions]
